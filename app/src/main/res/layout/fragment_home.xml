@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface">
+
+    <!-- Konten di dalam NestedScrollView agar bisa di-scroll secara keseluruhan -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="24dp">
+
+            <!-- Background Wave Header (setengah lingkaran ke bawah) -->
+            <ImageView
+                android:id="@+id/headerBg"
+                android:layout_width="0dp"
+                android:layout_height="280dp"
+                android:src="@drawable/bg_header_wave"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no"
+                app:tint="@color/primary"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAdwi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="64dp"
+                android:layout_marginStart="16dp"
+                android:text="Desa Wisata ADWI"
+                android:textColor="@color/white"
+                android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
+                app:chipBackgroundColor="#33FFFFFF"
+                app:chipIcon="@drawable/ic_verified"
+                app:chipIconTint="@color/white"
+                app:chipStrokeWidth="0dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLocation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Kampar, Riau"
+                android:textColor="@color/white"
+                android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
+                app:chipBackgroundColor="#33FFFFFF"
+                app:chipIcon="@drawable/ic_water_drop"
+                app:chipIconTint="@color/white"
+                app:chipStrokeWidth="0dp"
+                app:layout_constraintBottom_toBottomOf="@+id/chipAdwi"
+                app:layout_constraintStart_toEndOf="@+id/chipAdwi"
+                app:layout_constraintTop_toTopOf="@+id/chipAdwi" />
+
+            <!-- Nama User -->
+            <TextView
+                android:id="@+id/tvGreeting"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:text="Halo, Wisatawan!"
+                android:textAppearance="@style/TextAppearance.Pesona.HeadlineMobile"
+                android:textColor="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/chipAdwi" />
+
+            <!-- Deskripsi Singkat -->
+            <TextView
+                android:id="@+id/tvDesc"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="Jelajahi keunikan Kampung Patin Koto Mesjid, surga eco-tourism &amp; kuliner khas nusantara."
+                android:textAppearance="@style/TextAppearance.Pesona.BodyMd"
+                android:textColor="@color/on_primary_container"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvGreeting" />
+
+            <!-- Search Bar Pill -->
+            <LinearLayout
+                android:id="@+id/searchContainer"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_search_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                app:layout_constraintBottom_toBottomOf="@+id/headerBg"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/headerBg">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/neutral_500" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="Cari destinasi, homestay, kuliner..."
+                    android:textAppearance="@style/TextAppearance.Pesona.BodyLg"
+                    android:textColor="@color/neutral_500" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_tune"
+                    app:tint="@color/neutral_500" />
+            </LinearLayout>
+
+            <!-- Kategori Menu (GridLayout) -->
+            <androidx.gridlayout.widget.GridLayout
+                android:id="@+id/gridCategory"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                app:columnCount="4"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/searchContainer">
+
+                <!-- Destinasi -->
+                <LinearLayout
+                    android:id="@+id/catDestinasi"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    app:layout_columnWeight="1"
+                    app:layout_gravity="fill_horizontal">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_landscape"
+                        app:tint="@color/primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Destinasi"
+                        android:textAppearance="@style/TextAppearance.Pesona.LabelMd" />
+                </LinearLayout>
+
+                <!-- Kuliner -->
+                <LinearLayout
+                    android:id="@+id/catKuliner"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    app:layout_columnWeight="1"
+                    app:layout_gravity="fill_horizontal">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_restaurant"
+                        app:tint="@color/primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Kuliner"
+                        android:textAppearance="@style/TextAppearance.Pesona.LabelMd" />
+                </LinearLayout>
+
+                <!-- Homestay -->
+                <LinearLayout
+                    android:id="@+id/catHomestay"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    app:layout_columnWeight="1"
+                    app:layout_gravity="fill_horizontal">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_cabin"
+                        app:tint="@color/primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Homestay"
+                        android:textAppearance="@style/TextAppearance.Pesona.LabelMd" />
+                </LinearLayout>
+
+                <!-- Oleh-Oleh -->
+                <LinearLayout
+                    android:id="@+id/catOlehOleh"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    app:layout_columnWeight="1"
+                    app:layout_gravity="fill_horizontal">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_local_mall"
+                        app:tint="@color/primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Oleh-Oleh"
+                        android:textAppearance="@style/TextAppearance.Pesona.LabelMd" />
+                </LinearLayout>
+            </androidx.gridlayout.widget.GridLayout>
+
+            <!-- Seksi Paket Wisata (Horizontal) -->
+            <TextView
+                android:id="@+id/tvSectionPackages"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="32dp"
+                android:text="#PaketWisata Spesial"
+                android:textAppearance="@style/TextAppearance.Pesona.HeadlineSm"
+                android:textColor="@color/on_surface"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/gridCategory" />
+
+            <TextView
+                android:id="@+id/btnViewAllPackages"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:text="Lihat Semua \u203A"
+                android:textAppearance="@style/TextAppearance.Pesona.LabelLg"
+                android:textColor="@color/primary_strong"
+                app:layout_constraintBottom_toBottomOf="@+id/tvSectionPackages"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/tvSectionPackages" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPackages"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:clipToPadding="false"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvSectionPackages" />
+
+            <!-- Seksi Populer (Vertikal) -->
+            <TextView
+                android:id="@+id/tvSectionPopular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="32dp"
+                android:text="Destinasi &amp; Kuliner Populer"
+                android:textAppearance="@style/TextAppearance.Pesona.HeadlineSm"
+                android:textColor="@color/on_surface"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/rvPackages" />
+
+            <TextView
+                android:id="@+id/tvPopularSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="16dp"
+                android:text="Cita rasa autentik patin &amp; kearifan lokal warga"
+                android:textAppearance="@style/TextAppearance.Pesona.BodyMd"
+                android:textColor="@color/on_surface_variant"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvSectionPopular" />
+
+            <!-- Chips Filter Populer -->
+            <HorizontalScrollView
+                android:id="@+id/hsvFilters"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:scrollbars="none"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvPopularSubtitle">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAll"
+                        style="@style/Widget.Pesona.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Semua" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipDest"
+                        style="@style/Widget.Pesona.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Destinasi" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipCulinary"
+                        style="@style/Widget.Pesona.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Kuliner" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPopular"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/hsvFilters" />
+
+            <!-- Kartu Edukasi (Kamus Budaya) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCulture"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                app:cardBackgroundColor="@color/primary_50"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/rvPopular">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:id="@+id/ivCultureIcon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:backgroundTint="@color/white"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_menu_book"
+                        app:tint="@color/primary"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/tvCultureTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:text="Kamus Budaya Kampar"
+                        android:textAppearance="@style/TextAppearance.Pesona.LabelLg"
+                        android:textColor="@color/on_surface"
+                        app:layout_constraintEnd_toStartOf="@+id/ivCultureArrow"
+                        app:layout_constraintStart_toEndOf="@+id/ivCultureIcon"
+                        app:layout_constraintTop_toTopOf="@+id/ivCultureIcon" />
+
+                    <TextView
+                        android:id="@+id/tvCultureDesc"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="16dp"
+                        android:text="Pelajari filosofi 'Tiada Hari Tanpa Ikan'"
+                        android:textAppearance="@style/TextAppearance.Pesona.BodySm"
+                        android:textColor="@color/on_surface_variant"
+                        app:layout_constraintEnd_toStartOf="@+id/ivCultureArrow"
+                        app:layout_constraintStart_toEndOf="@+id/ivCultureIcon"
+                        app:layout_constraintTop_toBottomOf="@+id/tvCultureTitle" />
+
+                    <ImageView
+                        android:id="@+id/ivCultureArrow"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_explore"
+                        app:tint="@color/primary"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Toolbar yang menempel di atas dan transparan, muncul putih/hijau saat di-scroll -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:elevation="0dp">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Beranda"
+            app:titleTextColor="@color/white"
+            app:menu="@menu/home_menu" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

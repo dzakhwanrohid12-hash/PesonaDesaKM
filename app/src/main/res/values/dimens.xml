@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="star_size">16dp</dimen>
+    <dimen name="marker_size">40dp</dimen>
+    <dimen name="marker_padding">8dp</dimen>
+    <dimen name="marker_stroke">2dp</dimen>
+</resources>

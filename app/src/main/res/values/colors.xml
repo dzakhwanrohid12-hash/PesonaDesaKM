@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand (FIX) -->
+    <color name="primary">#2E7D32</color>
+    <color name="secondary">#00897B</color>
+    <color name="neutral">#1F2937</color>
+
+    <color name="primary_900">#1B5E20</color>
+    <color name="primary_strong">#0D631B</color>
+    <color name="primary_500">#43A047</color>
+    <color name="primary_300">#81C784</color>
+    <color name="primary_100">#C8E6C9</color>
+    <color name="primary_50">#E8F5E9</color>
+    <color name="secondary_700">#00695C</color>
+    <color name="secondary_100">#B2DFDB</color>
+    <color name="neutral_700">#374151</color>
+    <color name="neutral_500">#6B7280</color>
+    <color name="neutral_300">#D1D5DB</color>
+    <color name="neutral_100">#F3F4F6</color>
+
+    <!-- Surface & text -->
+    <color name="surface">#F8F9FF</color>
+    <color name="surface_lowest">#FFFFFF</color>
+    <color name="surface_low">#EFF4FF</color>
+    <color name="surface_container">#E6EEFF</color>
+    <color name="surface_high">#DEE9FC</color>
+    <color name="on_surface">#121C2A</color>
+    <color name="on_surface_variant">#40493D</color>
+    <color name="outline">#707A6C</color>
+    <color name="outline_variant">#BFCABA</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#CBFFC2</color>
+    <color name="secondary_container">#91F78E</color>
+    <color name="on_secondary_container">#00731E</color>
+
+    <!-- Status -->
+    <color name="error">#BA1A1A</color>
+    <color name="error_container">#FFDAD6</color>
+    <color name="on_error_container">#93000A</color>
+    <color name="star">#F9A825</color>
+    <color name="scrim">#66000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Tutorial (P9) -->
+    <color name="tutorial_blue">#2E7D32</color>
+    <color name="tutorial_green">#81C784</color>
+    <color name="tutorial_teal">#00897B</color>
+    <color name="abu_gelap">#5F6368</color>
+    <color name="dot_selected">#FFFFFF</color>
+</resources>

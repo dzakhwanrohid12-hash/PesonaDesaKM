@@ -1,0 +1,50 @@
+<resources>
+    <string name="app_name">Pesona Koto Mesjid</string>
+    <string name="welcome_message">Selamat datang di Koto Mesjid</string>
+    <string name="home">Home</string>
+    <string name="maps">Maps</string>
+    <string name="gallery">Gallery</string>
+    <string name="profile">Profile</string>
+
+    <!-- Splash -->
+    <string name="splash_village">Digital Tourism Village</string>
+    <string name="splash_location">Kampung Patin • Kampar, Riau</string>
+    <string name="splash_version">v1.0.0 • Kemenparekraf ADWI</string>
+
+    <!-- Tutorial -->
+    <string name="tutorial_title_1">Kampung Patin Riau</string>
+    <string name="tutorial_desc_1">Selamat datang di Koto Mesjid! Desa wisata memukau di mana setiap pekarangan rumah memiliki kolam ikan.</string>
+    <string name="tutorial_title_2">Jelajahi Alam &amp; Danau</string>
+    <string name="tutorial_desc_2">Nikmati gugusan pulau indah Puncak Kompe dan segarnya ekowisata Tepian Mahligai bersama orang tercinta.</string>
+    <string name="tutorial_title_3">Sajian Kuliner Khas</string>
+    <string name="tutorial_desc_3">Cicipi autentiknya gulai patin salai dan temukan ragam produk olahan ikan lokal untuk oleh-oleh Anda.</string>
+    <string name="btn_skip">Lewati</string>
+    <string name="btn_start">Mulai</string>
+    <string name="desa_wisata_mandiri">DESA WISATA MANDIRI</string>
+
+    <!-- Auth -->
+    <string name="login_welcome">Selamat Datang di Koto Mesjid</string>
+    <string name="login_subtitle">Surga danau kepulauan, keramba asri &amp; keramahan nagari</string>
+    <string name="login_card_title">Masuk Akun</string>
+    <string name="login_card_subtitle">Jelajahi keindahan desa wisata &amp; kuliner patin.</string>
+    <string name="email_username_hint">Email / Username</string>
+    <string name="password_hint">Kata Sandi / Password</string>
+    <string name="remember_me">Ingat saya</string>
+    <string name="forgot_password">Lupa Password?</string>
+    <string name="btn_login">Masuk \u2192</string>
+    <string name="or_login_with">atau masuk dengan</string>
+    <string name="no_account">Belum punya akun? </string>
+    <string name="register_now">Daftar Sekarang</string>
+    <string name="btn_google">Google</string>
+    <string name="btn_apple">Apple</string>
+    <string name="official_tourism">Wisata Resmi Desa</string>
+    <string name="secure_encrypted">Aman &amp; Terenkripsi</string>
+
+    <string name="register_title">Daftar Akun Baru</string>
+    <string name="full_name_hint">Nama Lengkap</string>
+    <string name="whatsapp_hint">Nomor WhatsApp</string>
+    <string name="confirm_password_hint">Konfirmasi Password</string>
+    <string name="btn_register">Daftar</string>
+    <string name="have_account">Sudah punya akun? </string>
+    <string name="login_now">Masuk</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.PesonaKotoMesjid" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_900</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorSecondaryVariant">@color/secondary_700</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="colorSurface">@color/surface_lowest</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorError">@color/error</item>
+        <item name="android:statusBarColor">@color/primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/on_surface</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="textInputStyle">@style/Widget.Pesona.TextInputLayout</item>
+        <!-- <item name="materialButtonStyle">@style/Widget.Pesona.Button</item> -->
+        <!-- <item name="bottomNavigationStyle">@style/Widget.Pesona.BottomNav</item> -->
+        <!-- <item name="chipStyle">@style/Widget.Pesona.Chip</item> -->
+        <!-- <item name="tabStyle">@style/Widget.Pesona.Tab</item> -->
+        <!-- <item name="materialCardViewStyle">@style/Widget.Pesona.Card</item> -->
+    </style>
+
+    <style name="Theme.PesonaKotoMesjid" parent="Base.Theme.PesonaKotoMesjid" />
+    <style name="Theme.PesonaDesaKM" parent="Theme.PesonaKotoMesjid" />
+
+    <style name="Widget.Pesona.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxStrokeColor">@color/primary</item>
+        <item name="hintTextColor">@color/primary</item>
+        <item name="startIconTint">@color/on_surface_variant</item>
+    </style>
+</resources>
