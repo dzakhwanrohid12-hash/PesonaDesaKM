@@ -4,14 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
-import com.example.pesonadesakm.data.local.LocalPhotoRepository
+import com.example.pesonadesakm.data.remote.RemotePhotoRepository
 import com.example.pesonadesakm.databinding.ActivityPhotoDetailBinding
 import com.google.android.material.snackbar.Snackbar
 
 class PhotoDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityPhotoDetailBinding
-    private val repo = LocalPhotoRepository()
+    private val repo = RemotePhotoRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -30,6 +30,9 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.Marker
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.pesonadesakm.data.remote.RemotePlaceRepository
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.snackbar.Snackbar
 
@@ -38,7 +41,8 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
     private var _binding: FragmentMapsBinding? = null
     private val binding get() = _binding!!
 
-    private val repo = LocalPlaceRepository()
+    // Menggunakan Remote Repository untuk mengambil data API Supabase
+    private val repo = RemotePlaceRepository()
     private var googleMap: GoogleMap? = null
     private val markers = mutableMapOf<Marker, Place>()
     private var selectedMarker: Marker? = null
@@ -110,7 +114,20 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
             true // True berarti kita consume eventnya, camera tidak otomatis move ke tengah. (Atau false jika ingin move)
         }
 
-        loadMarkers(null)
+        // Jalankan pengambilan API dengan coroutine
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                binding.progressBar.visibility = View.VISIBLE
+                repo.getPlacesFromApi()
+                loadMarkers(null)
+            } catch (e: Exception) {
+                Snackbar.make(binding.root, "Gagal memuat data dari server.", Snackbar.LENGTH_LONG).show()
+                // Jika error, panggil dari lokal (cadangan) agar tidak blank
+                loadMarkers(null)
+            } finally {
+                binding.progressBar.visibility = View.GONE
+            }
+        }
     }
 
     private fun loadMarkers(filterCategory: PlaceCategory?) {

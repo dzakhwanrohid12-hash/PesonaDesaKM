@@ -18,12 +18,16 @@ import com.example.pesonadesakm.data.local.LocalPhotoRepository
 import com.example.pesonadesakm.databinding.FragmentGalleryBinding
 import com.google.android.material.snackbar.Snackbar
 
+import com.example.pesonadesakm.data.remote.RemotePhotoRepository
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+
 class GalleryFragment : Fragment() {
 
     private var _binding: FragmentGalleryBinding? = null
     private val binding get() = _binding!!
     
-    private val repo = LocalPhotoRepository()
+    private val repo = RemotePhotoRepository()
     private lateinit var photoAdapter: PhotoAdapter
 
     override fun onCreateView(
@@ -38,9 +42,27 @@ class GalleryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         
         setupToolbar()
-        setupGallery()
-        setupFilters()
-        setupCta()
+        
+        // Memanggil data foto dari Supabase (REST API)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                binding.progressBar.visibility = View.VISIBLE
+                repo.getPhotosFromApi()
+                
+                // Setelah selesai ambil dari API, setup RecyclerView-nya
+                setupGallery()
+                setupFilters()
+                setupCta()
+            } catch (e: Exception) {
+                Snackbar.make(binding.root, "Gagal mengambil foto dari server", Snackbar.LENGTH_LONG).show()
+                // Jika offline/gagal, tampilkan foto dummy cadangan agar tidak blank
+                setupGallery()
+                setupFilters()
+                setupCta()
+            } finally {
+                binding.progressBar.visibility = View.GONE
+            }
+        }
     }
 
     private fun setupToolbar() {

@@ -19,7 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pesonadesakm.R
 import com.example.pesonadesakm.data.local.DummyData
-import com.example.pesonadesakm.data.local.LocalPlaceRepository
+import com.example.pesonadesakm.data.remote.RemotePlaceRepository
 import com.example.pesonadesakm.data.local.room.AppDatabase
 import com.example.pesonadesakm.data.local.room.FavoriteDao
 import com.example.pesonadesakm.data.local.room.FavoriteEntity
@@ -40,7 +40,7 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private val repo = LocalPlaceRepository()
+    private val repo = RemotePlaceRepository()
     private lateinit var packageAdapter: PackageAdapter
     private lateinit var popularAdapter: PlaceCardAdapter
     private lateinit var prefs: Prefs
@@ -65,10 +65,29 @@ class HomeFragment : Fragment() {
         
         setupToolbar()
         setupHeader()
-        setupPackages()
-        setupPopular()
-        setupCategories()
-        setupCulture()
+        
+        // Mulai memuat data dari Supabase
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                binding.progressBar.visibility = View.VISIBLE
+                repo.getPlacesFromApi()
+                
+                // Panggil setup UI setelah data berhasil diambil
+                setupPackages()
+                setupPopular()
+                setupCategories()
+                setupCulture()
+            } catch (e: Exception) {
+                Snackbar.make(binding.root, "Gagal memuat data dari server.", Snackbar.LENGTH_LONG).show()
+                // Panggil setup UI menggunakan data cadangan (DummyData) agar layar tidak kosong
+                setupPackages()
+                setupPopular()
+                setupCategories()
+                setupCulture()
+            } finally {
+                binding.progressBar.visibility = View.GONE
+            }
+        }
     }
     
     override fun onResume() {
