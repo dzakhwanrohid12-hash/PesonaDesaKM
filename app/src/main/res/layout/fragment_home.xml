@@ -8,10 +8,10 @@
 
     <!-- Konten di dalam NestedScrollView agar bisa di-scroll secara keseluruhan -->
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/homeScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -49,11 +49,11 @@
                 android:layout_marginTop="64dp"
                 android:layout_marginStart="16dp"
                 android:text="Desa Wisata ADWI"
-                android:textColor="@color/white"
+                android:textColor="@color/primary"
                 android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
                 app:chipBackgroundColor="#33FFFFFF"
                 app:chipIcon="@drawable/ic_verified"
-                app:chipIconTint="@color/white"
+                app:chipIconTint="@color/primary"
                 app:chipStrokeWidth="0dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -64,11 +64,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="Kampar, Riau"
-                android:textColor="@color/white"
+                android:textColor="@color/primary"
                 android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
                 app:chipBackgroundColor="#33FFFFFF"
                 app:chipIcon="@drawable/ic_water_drop"
-                app:chipIconTint="@color/white"
+                app:chipIconTint="@color/primary"
                 app:chipStrokeWidth="0dp"
                 app:layout_constraintBottom_toBottomOf="@+id/chipAdwi"
                 app:layout_constraintStart_toEndOf="@+id/chipAdwi"
@@ -373,10 +373,25 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clipToPadding="false"
-                android:nestedScrollingEnabled="false"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:paddingBottom="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/hsvFilters" />
+
+            <TextView
+                android:id="@+id/tvPopularEmpty"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:gravity="center"
+                android:text="Belum ada data untuk kategori ini"
+                android:textAppearance="@style/TextAppearance.Pesona.BodyMd"
+                android:textColor="@color/on_surface_variant"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/hsvFilters" />

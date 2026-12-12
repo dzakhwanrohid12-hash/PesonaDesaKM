@@ -20,13 +20,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pesonadesakm.R
 import com.example.pesonadesakm.data.local.DummyData
 import com.example.pesonadesakm.data.remote.RemotePlaceRepository
-import com.example.pesonadesakm.data.local.room.AppDatabase
-import com.example.pesonadesakm.data.local.room.FavoriteDao
-import com.example.pesonadesakm.data.local.room.FavoriteEntity
+import com.example.pesonadesakm.data.AppDatabase
+import com.example.pesonadesakm.data.dao.FavoriteDao
+import com.example.pesonadesakm.data.entity.FavoriteEntity
 import com.example.pesonadesakm.data.model.Place
 import com.example.pesonadesakm.data.model.PlaceCategory
+import com.example.pesonadesakm.data.model.TourPackage
 import com.example.pesonadesakm.databinding.FragmentHomeBinding
-import com.example.pesonadesakm.tutorial.TutorialActivity
+import com.example.pesonadesakm.culture.CultureActivity
+import com.example.pesonadesakm.detail.PlaceDetailActivity
+import com.example.pesonadesakm.intro.IntroActivity
 import com.example.pesonadesakm.util.Prefs
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -77,6 +80,10 @@ class HomeFragment : Fragment() {
                 setupPopular()
                 setupCategories()
                 setupCulture()
+                // Adapter baru dibuat di atas dengan favoriteIds kosong secara default;
+                // isi ulang sekarang agar status favorit langsung benar meski onResume()
+                // sempat berjalan lebih dulu saat adapter belum ada (lihat refreshFavorites()).
+                refreshFavorites()
             } catch (e: Exception) {
                 Snackbar.make(binding.root, "Gagal memuat data dari server.", Snackbar.LENGTH_LONG).show()
                 // Panggil setup UI menggunakan data cadangan (DummyData) agar layar tidak kosong
@@ -84,6 +91,7 @@ class HomeFragment : Fragment() {
                 setupPopular()
                 setupCategories()
                 setupCulture()
+                refreshFavorites()
             } finally {
                 binding.progressBar.visibility = View.GONE
             }
@@ -118,10 +126,42 @@ class HomeFragment : Fragment() {
                 favoriteDao.deleteFavorite(place.id)
             } else {
                 favoriteDao.insertFavorite(
-                    FavoriteEntity(place.id, place.name, place.category.name, place.address, place.rating, place.imageUrl)
+                    FavoriteEntity(
+                        id = place.id,
+                        name = place.name,
+                        categoryName = place.category.name,
+                        address = place.address,
+                        rating = place.rating,
+                        imageUrl = place.imageUrl,
+                        type = FavoriteEntity.TYPE_PLACE
+                    )
                 )
             }
             refreshFavorites() // Update UI immediately after DB update
+        }
+    }
+
+    private fun toggleFavoritePackage(pkg: TourPackage) {
+        val favId = "paket_${pkg.id}"
+        lifecycleScope.launch(Dispatchers.IO) {
+            val isFav = favoriteDao.isFavorite(favId)
+            if (isFav) {
+                favoriteDao.deleteFavorite(favId)
+            } else {
+                favoriteDao.insertFavorite(
+                    FavoriteEntity(
+                        id = favId,
+                        name = pkg.title,
+                        categoryName = "Paket Wisata",
+                        address = pkg.subtitle,
+                        rating = pkg.rating,
+                        imageUrl = pkg.imageUrl,
+                        type = FavoriteEntity.TYPE_PAKET,
+                        refPlaceId = pkg.placeId
+                    )
+                )
+            }
+            refreshFavorites()
         }
     }
 
@@ -138,7 +178,7 @@ class HomeFragment : Fragment() {
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_info -> {
-                        startActivity(Intent(requireContext(), TutorialActivity::class.java))
+                        startActivity(IntroActivity.newIntent(requireContext(), openedFromHome = true))
                         true
                     }
                     R.id.action_about -> {
@@ -173,54 +213,54 @@ class HomeFragment : Fragment() {
     }
     
     private fun openCategory(category: PlaceCategory) {
-        // Akan membuka CategoryActivity di M5
-        Snackbar.make(binding.root, "Membuka kategori ${category.name}", Snackbar.LENGTH_SHORT).show()
+        val intent = Intent(requireContext(), CategoryActivity::class.java).apply {
+            putExtra(CategoryActivity.EXTRA_CATEGORY, category.name)
+        }
+        startActivity(intent)
     }
     
     private fun setupPackages() {
         val packages = repo.getPackages()
         packageAdapter = PackageAdapter(
             packages = packages,
-            onItemClick = { pkg -> 
-                openDetail(pkg.placeId)
+            onItemClick = { pkg ->
+                openDetail(pkg.placeId, pkg.title)
             },
             onContactClick = { openWhatsApp() },
-            onFavoriteClick = { pkg ->
-                val place = repo.getById(pkg.placeId)
-                if (place != null) {
-                    toggleFavorite(place)
-                }
-            }
+            onFavoriteClick = { pkg -> toggleFavoritePackage(pkg) }
         )
         binding.rvPackages.apply {
             layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             adapter = packageAdapter
         }
-        
+
         binding.btnViewAllPackages.setOnClickListener {
-            Snackbar.make(binding.root, "Lihat semua paket wisata", Snackbar.LENGTH_SHORT).show()
+            binding.homeScrollView.smoothScrollTo(0, binding.tvSectionPopular.top)
         }
     }
     
     private fun setupPopular() {
-        // Ambil data yang berstatus popular
-        val allPlaces = repo.getAll().filter { it.isPopular }
-        
+        // "Destinasi & Kuliner Populer": semua tempat kategori Destinasi/Kuliner
+        // (bukan flag "isPopular" buatan yang bisa kosong karena data Supabase belum punya kolom itu).
+        val allPlaces = repo.getAll().filter { it.category == PlaceCategory.DESTINASI || it.category == PlaceCategory.KULINER }
+
         popularAdapter = PlaceCardAdapter(
             places = allPlaces,
             onItemClick = { place -> openDetail(place.id) },
             onContactClick = { openWhatsApp() },
-            onFavoriteClick = { place -> toggleFavorite(place) }
+            onFavoriteClick = { place -> toggleFavorite(place) },
+            horizontal = true
         )
         binding.rvPopular.apply {
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             adapter = popularAdapter
         }
-        
+        updatePopularEmptyState(allPlaces.isEmpty())
+
         // Setup filter chips
         binding.cgFilters.setOnCheckedStateChangeListener { _, checkedIds ->
             if (checkedIds.isEmpty()) return@setOnCheckedStateChangeListener
-            
+
             val checkedId = checkedIds.first()
             val filteredList = when (checkedId) {
                 R.id.chipDest -> allPlaces.filter { it.category == PlaceCategory.DESTINASI }
@@ -228,19 +268,30 @@ class HomeFragment : Fragment() {
                 else -> allPlaces
             }
             popularAdapter.updateData(filteredList)
+            binding.rvPopular.scrollToPosition(0)
+            updatePopularEmptyState(filteredList.isEmpty())
         }
+    }
+
+    private fun updatePopularEmptyState(isEmpty: Boolean) {
+        binding.rvPopular.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        binding.tvPopularEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
     }
     
     private fun setupCulture() {
         binding.cardCulture.setOnClickListener {
-            // Akan membuka CultureActivity di M9
-            Snackbar.make(binding.root, "Membuka Kamus Budaya", Snackbar.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), CultureActivity::class.java))
         }
     }
-    
-    private fun openDetail(placeId: String) {
-        // Akan membuka PlaceDetailActivity di M5
-        Snackbar.make(binding.root, "Membuka detail tempat: $placeId", Snackbar.LENGTH_SHORT).show()
+
+    private fun openDetail(placeId: String, packageTitle: String? = null) {
+        val intent = Intent(requireContext(), PlaceDetailActivity::class.java).apply {
+            putExtra(PlaceDetailActivity.EXTRA_PLACE_ID, placeId)
+            if (packageTitle != null) {
+                putExtra(PlaceDetailActivity.EXTRA_PACKAGE_TITLE, packageTitle)
+            }
+        }
+        startActivity(intent)
     }
     
     private fun openWhatsApp() {

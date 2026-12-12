@@ -105,6 +105,8 @@
             android:text="Nama Tempat"
             android:textAppearance="@style/TextAppearance.Pesona.HeadlineSm"
             android:textColor="@color/on_surface"
+            android:maxLines="2"
+            android:ellipsize="end"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/llRating" />
@@ -119,6 +121,8 @@
             android:text="Deskripsi singkat tentang tempat ini"
             android:textAppearance="@style/TextAppearance.Pesona.BodyMd"
             android:textColor="@color/on_surface_variant"
+            android:maxLines="1"
+            android:ellipsize="end"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
@@ -148,31 +152,35 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="16dp"
             android:text="Mulai dari Rp 0"
             android:textAppearance="@style/TextAppearance.Pesona.LabelLg"
             android:textColor="@color/primary_strong"
-            app:layout_constraintBottom_toBottomOf="@+id/btnContact"
-            app:layout_constraintEnd_toStartOf="@+id/btnContact"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/btnContact" />
+            app:layout_constraintTop_toBottomOf="@+id/hsvBadges" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnContact"
             style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
             android:layout_marginEnd="16dp"
+            app:layout_goneMarginTop="12dp"
             android:text="Hubungi"
             android:textAppearance="@style/TextAppearance.Pesona.LabelMd"
             android:textColor="@color/primary_strong"
             app:backgroundTint="@color/primary_50"
             app:cornerRadius="999dp"
             app:icon="@drawable/ic_chat"
+            app:iconPadding="8dp"
             app:iconTint="@color/primary_strong"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/hsvBadges" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvPrice" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

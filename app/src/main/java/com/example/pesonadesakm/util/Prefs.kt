@@ -34,17 +34,11 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("remember_me", false)
         set(value) = prefs.edit().putBoolean("remember_me", value).apply()
 
-    var tutorialSeen: Boolean
-        get() = prefs.getBoolean("tutorial_seen", false)
-        set(value) = prefs.edit().putBoolean("tutorial_seen", value).apply()
-
     var lang: String
         get() = prefs.getString("lang", "id") ?: "id"
         set(value) = prefs.edit().putString("lang", value).apply()
 
     fun clear() {
-        val tutorial = tutorialSeen
         prefs.edit().clear().apply()
-        tutorialSeen = tutorial
     }
 }

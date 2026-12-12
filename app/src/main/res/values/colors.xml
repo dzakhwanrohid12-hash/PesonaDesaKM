@@ -42,10 +42,10 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- Tutorial (P9) -->
-    <color name="tutorial_blue">#2E7D32</color>
-    <color name="tutorial_green">#81C784</color>
-    <color name="tutorial_teal">#00897B</color>
+    <!-- Intro / Kenali Koto Mesjid (P9) -->
+    <color name="intro_page_1">#2E7D32</color>
+    <color name="intro_page_2">#81C784</color>
+    <color name="intro_page_3">#00897B</color>
     <color name="abu_gelap">#5F6368</color>
     <color name="dot_selected">#FFFFFF</color>
 </resources>

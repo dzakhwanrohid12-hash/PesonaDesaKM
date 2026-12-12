@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.pesonadesakm.databinding.ActivityEditProfileBinding
 import com.example.pesonadesakm.util.Prefs
+import com.example.pesonadesakm.util.applyStatusBarPadding
 
 class EditProfileActivity : AppCompatActivity() {
 
@@ -18,6 +19,7 @@ class EditProfileActivity : AppCompatActivity() {
         prefs = Prefs(this)
 
         setSupportActionBar(binding.toolbar)
+        binding.toolbar.applyStatusBarPadding()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 

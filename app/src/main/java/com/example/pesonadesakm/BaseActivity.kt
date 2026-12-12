@@ -23,7 +23,7 @@ class BaseActivity : AppCompatActivity() {
         // Remove bottom padding from window insets for BottomNavigationView edge-to-edge
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavView) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, 0)
+            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, insets.bottom)
             windowInsets
         }
 

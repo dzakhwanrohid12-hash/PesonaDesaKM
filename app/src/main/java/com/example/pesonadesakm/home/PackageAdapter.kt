@@ -24,18 +24,36 @@ class PackageAdapter(
         fun bind(item: TourPackage) {
             binding.tvTitle.text = item.title
             binding.tvDesc.text = item.subtitle
-            binding.tvRating.text = item.rating.toString()
-            binding.tvReviews.text = "(${item.reviewCount} ulasan)"
-            
-            val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
-            binding.tvPrice.text = formatter.format(item.priceFrom).replace("Rp", "Rp ").substringBefore(",")
-            
+
+            if (item.reviewCount > 0) {
+                binding.llRating.visibility = android.view.View.VISIBLE
+                binding.tvRating.text = item.rating.toString()
+                binding.tvReviews.text = "(${item.reviewCount} ulasan)"
+            } else {
+                binding.llRating.visibility = android.view.View.GONE
+            }
+
+            if (item.priceFrom != null) {
+                val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+                binding.tvPriceLabel.visibility = android.view.View.VISIBLE
+                binding.tvPrice.visibility = android.view.View.VISIBLE
+                binding.tvPrice.text = formatter.format(item.priceFrom).replace("Rp", "Rp ").substringBefore(",")
+            } else {
+                // Tanpa harga: sembunyikan teksnya ("Hubungi pengelola" dihapus), tapi pakai
+                // INVISIBLE (bukan GONE) supaya ruangnya tetap dipakai -- semua kartu paket
+                // jadi tetap sama tingginya, tidak ada yang lebih pendek dari yang lain.
+                binding.tvPriceLabel.visibility = android.view.View.INVISIBLE
+                binding.tvPrice.visibility = android.view.View.INVISIBLE
+            }
+
             Glide.with(binding.root.context)
                 .load(item.imageUrl)
                 .transform(CenterCrop())
+                .placeholder(R.drawable.ic_photo_placeholder)
+                .error(R.drawable.ic_photo_placeholder)
                 .into(binding.ivCover)
                 
-            val isFav = favoriteIds.contains(item.placeId)
+            val isFav = favoriteIds.contains("paket_${item.id}")
             binding.ivFavorite.setImageResource(if (isFav) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
             binding.ivFavorite.setOnClickListener { onFavoriteClick(item) }
                 

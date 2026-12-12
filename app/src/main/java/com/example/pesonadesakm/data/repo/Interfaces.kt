@@ -3,7 +3,6 @@ package com.example.pesonadesakm.data.repo
 import com.example.pesonadesakm.data.model.Photo
 import com.example.pesonadesakm.data.model.Place
 import com.example.pesonadesakm.data.model.PlaceCategory
-import com.example.pesonadesakm.data.model.Review
 import com.example.pesonadesakm.data.model.TourPackage
 import com.example.pesonadesakm.data.model.UserProfile
 
@@ -13,7 +12,6 @@ interface PlaceRepository {
     fun getByCategory(c: PlaceCategory): List<Place>
     fun search(query: String): List<Place>
     fun getPackages(): List<TourPackage>
-    fun getReviews(placeId: String): List<Review>
 }
 
 interface PhotoRepository {

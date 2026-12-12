@@ -1,10 +1,10 @@
-package com.example.pesonadesakm.tutorial
+package com.example.pesonadesakm.intro
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
 
-class TutorialFragmentAdapter(
+class IntroPagerAdapter(
     activity: FragmentActivity,
     private val fragments: List<Fragment>
 ) : FragmentStateAdapter(activity) {

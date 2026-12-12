@@ -11,15 +11,28 @@
     <string name="splash_location">Kampung Patin • Kampar, Riau</string>
     <string name="splash_version">v1.0.0 • Kemenparekraf ADWI</string>
 
-    <!-- Tutorial -->
-    <string name="tutorial_title_1">Kampung Patin Riau</string>
-    <string name="tutorial_desc_1">Selamat datang di Koto Mesjid! Desa wisata memukau di mana setiap pekarangan rumah memiliki kolam ikan.</string>
-    <string name="tutorial_title_2">Jelajahi Alam &amp; Danau</string>
-    <string name="tutorial_desc_2">Nikmati gugusan pulau indah Puncak Kompe dan segarnya ekowisata Tepian Mahligai bersama orang tercinta.</string>
-    <string name="tutorial_title_3">Sajian Kuliner Khas</string>
-    <string name="tutorial_desc_3">Cicipi autentiknya gulai patin salai dan temukan ragam produk olahan ikan lokal untuk oleh-oleh Anda.</string>
+    <!-- Intro: Kenali Koto Mesjid (P9) -->
+    <string name="intro_title_1">Selamat Datang di Kampung Patin</string>
+    <string name="intro_desc_1">Desa Koto Mesjid, XIII Koto Kampar, adalah kampung yang warganya direlokasi karena proyek PLTA Koto Panjang (1989–1992). Kini desa ini dikenal luas karena budidaya ikan patin.</string>
+    <string name="intro_chip_1_1">XIII Koto Kampar</string>
+    <string name="intro_chip_1_2">PLTA 1989–1992</string>
+    <string name="intro_chip_1_3">Kampung Patin</string>
+
+    <string name="intro_title_2">Jelajahi Pesonanya</string>
+    <string name="intro_desc_2">Dari panorama Puncak Kompe hingga danau PLTA yang tenang, nikmati juga olahan patin khas dan beragam oleh-oleh desa.</string>
+    <string name="intro_chip_2_1">Puncak Kompe</string>
+    <string name="intro_chip_2_2">Danau PLTA</string>
+    <string name="intro_chip_2_3">Oleh-Oleh Patin</string>
+
+    <string name="intro_title_3">Rencanakan Kunjunganmu</string>
+    <string name="intro_desc_3">Gunakan peta interaktif, galeri foto, dan daftar destinasi favorit untuk merancang perjalananmu ke Koto Mesjid.</string>
+    <string name="intro_chip_3_1">Peta Interaktif</string>
+    <string name="intro_chip_3_2">Galeri Foto</string>
+    <string name="intro_chip_3_3">Destinasi Favorit</string>
+
     <string name="btn_skip">Lewati</string>
-    <string name="btn_start">Mulai</string>
+    <string name="btn_next">Lanjut</string>
+    <string name="btn_explore_now">Jelajahi Sekarang</string>
     <string name="desa_wisata_mandiri">DESA WISATA MANDIRI</string>
 
     <!-- Auth -->

@@ -14,8 +14,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.pesonadesakm.R
-import com.example.pesonadesakm.data.local.LocalPhotoRepository
 import com.example.pesonadesakm.databinding.FragmentGalleryBinding
+import com.example.pesonadesakm.util.applyStatusBarPadding
 import com.google.android.material.snackbar.Snackbar
 
 import com.example.pesonadesakm.data.remote.RemotePhotoRepository
@@ -68,6 +68,7 @@ class GalleryFragment : Fragment() {
     private fun setupToolbar() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
+        binding.toolbar.applyStatusBarPadding()
         
         activity.addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {

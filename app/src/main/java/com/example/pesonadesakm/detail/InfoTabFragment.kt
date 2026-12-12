@@ -5,14 +5,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import com.example.pesonadesakm.data.local.LocalPlaceRepository
+import com.example.pesonadesakm.data.remote.RemotePlaceRepository
 import com.example.pesonadesakm.databinding.FragmentDetailInfoBinding
 
 class InfoTabFragment : Fragment() {
 
     private var _binding: FragmentDetailInfoBinding? = null
     private val binding get() = _binding!!
-    private val repo = LocalPlaceRepository()
+    // Satu sumber data dengan PlaceDetailActivity/Home/Maps/Kategori (cache SharedPlaceData),
+    // supaya info di tab ini tidak pernah beda dari kartu ringkasan di atasnya.
+    private val repo = RemotePlaceRepository()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

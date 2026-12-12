@@ -18,7 +18,8 @@ class PlaceCardAdapter(
     private var places: List<Place>,
     private val onItemClick: (Place) -> Unit,
     private val onContactClick: (Place) -> Unit,
-    private val onFavoriteClick: (Place) -> Unit
+    private val onFavoriteClick: (Place) -> Unit,
+    private val horizontal: Boolean = false
 ) : RecyclerView.Adapter<PlaceCardAdapter.ViewHolder>() {
 
     var favoriteIds: Set<String> = emptySet()
@@ -30,22 +31,41 @@ class PlaceCardAdapter(
 
     inner class ViewHolder(private val binding: ItemPlaceCardBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: Place) {
+            if (horizontal) {
+                val density = binding.root.resources.displayMetrics.density
+                binding.root.layoutParams = (binding.root.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                    width = (260 * density).toInt()
+                    bottomMargin = 0
+                    marginEnd = (12 * density).toInt()
+                }
+            }
+
             binding.tvTitle.text = item.name
             binding.tvDesc.text = item.description
-            binding.tvRating.text = "${item.rating} / 5.0"
             binding.tvCategoryLoc.text = "${item.category.name.replace("_", " ")} • ${item.address}"
-            
+
+            if (item.reviewCount > 0) {
+                binding.llRating.visibility = android.view.View.VISIBLE
+                binding.tvRating.text = "${item.rating} / 5.0"
+            } else {
+                binding.llRating.visibility = android.view.View.GONE
+            }
+
             if (item.priceFrom != null) {
                 val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
                 val priceStr = formatter.format(item.priceFrom).replace("Rp", "Rp ").substringBefore(",")
                 binding.tvPrice.text = "Mulai dari $priceStr${item.priceUnit ?: ""}"
+                binding.tvPrice.visibility = android.view.View.VISIBLE
             } else {
-                binding.tvPrice.text = "Gratis / Tidak ada tiket"
+                // Tanpa harga: cukup tombol "Hubungi", tidak perlu teks "Hubungi pengelola" lagi.
+                binding.tvPrice.visibility = android.view.View.GONE
             }
-            
+
             Glide.with(binding.root.context)
                 .load(item.imageUrl)
                 .transform(CenterCrop())
+                .placeholder(R.drawable.ic_photo_placeholder)
+                .error(R.drawable.ic_photo_placeholder)
                 .into(binding.ivCover)
                 
             // Favorite Button Setup

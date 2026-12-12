@@ -13,7 +13,7 @@ import com.google.android.material.snackbar.Snackbar
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-    private val authRepo = LocalAuthRepository()
+    private val authRepo by lazy { LocalAuthRepository(this) }
     private lateinit var prefs: Prefs
 
     override fun onCreate(savedInstanceState: Bundle?) {

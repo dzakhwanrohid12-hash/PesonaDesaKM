@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.pesonadesakm.R
-import com.example.pesonadesakm.data.local.LocalPlaceRepository
+import com.example.pesonadesakm.data.remote.RemotePlaceRepository
 import com.example.pesonadesakm.databinding.FragmentDetailFacilitiesBinding
 import com.google.android.material.chip.Chip
 
@@ -15,7 +15,8 @@ class FacilityTabFragment : Fragment() {
 
     private var _binding: FragmentDetailFacilitiesBinding? = null
     private val binding get() = _binding!!
-    private val repo = LocalPlaceRepository()
+    // Satu sumber data dengan PlaceDetailActivity/Home/Maps/Kategori (cache SharedPlaceData).
+    private val repo = RemotePlaceRepository()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

@@ -6,9 +6,8 @@ import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.example.pesonadesakm.auth.LoginActivity
 import com.example.pesonadesakm.databinding.ActivitySplashScreenBinding
-import com.example.pesonadesakm.tutorial.TutorialActivity
+import com.example.pesonadesakm.intro.IntroActivity
 import com.example.pesonadesakm.util.Prefs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,20 +22,18 @@ class SplashScreenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        
+
         Log.d("LIFECYCLE", "SplashScreenActivity: onCreate")
 
         prefs = Prefs(this)
 
         lifecycleScope.launch {
             delay(2000)
-            
+
             if (prefs.isLogin) {
                 startActivity(Intent(this@SplashScreenActivity, BaseActivity::class.java))
-            } else if (prefs.tutorialSeen) {
-                startActivity(Intent(this@SplashScreenActivity, LoginActivity::class.java))
             } else {
-                startActivity(Intent(this@SplashScreenActivity, TutorialActivity::class.java))
+                startActivity(Intent(this@SplashScreenActivity, IntroActivity::class.java))
             }
             finish()
         }

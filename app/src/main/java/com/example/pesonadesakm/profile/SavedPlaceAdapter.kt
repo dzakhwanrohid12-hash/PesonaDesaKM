@@ -8,7 +8,8 @@ import android.widget.ArrayAdapter
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.example.pesonadesakm.data.local.room.FavoriteEntity
+import com.example.pesonadesakm.R
+import com.example.pesonadesakm.data.entity.FavoriteEntity
 import com.example.pesonadesakm.databinding.ItemSavedPlaceBinding
 
 class SavedPlaceAdapter(
@@ -38,6 +39,8 @@ class SavedPlaceAdapter(
         Glide.with(context)
             .load(place.imageUrl)
             .transform(CenterCrop(), RoundedCorners(24))
+            .placeholder(R.drawable.ic_photo_placeholder)
+            .error(R.drawable.ic_photo_placeholder)
             .into(binding.ivCover)
 
         return view

@@ -1,43 +1,37 @@
 package com.example.pesonadesakm.data.local
 
+import android.content.Context
+import android.content.SharedPreferences
 import com.example.pesonadesakm.data.model.UserProfile
 import com.example.pesonadesakm.data.repo.AuthRepository
 import java.security.MessageDigest
 
-class LocalAuthRepository : AuthRepository {
+/**
+ * Akun hasil Register disimpan di file SharedPreferences terpisah "auth_local"
+ * (bukan "user_pref"), agar tidak ikut terhapus saat logout dan tetap ada
+ * setelah aplikasi ditutup total. Password hanya disimpan sebagai hash SHA-256.
+ */
+class LocalAuthRepository(context: Context) : AuthRepository {
 
-    // Menggunakan companion object agar data persisten di memori selama aplikasi hidup,
-    // tidak ter-reset setiap kali LoginActivity/RegisterActivity baru dibuat.
-    companion object {
-        private val memoryAccounts = mutableMapOf<String, Pair<String, UserProfile>>()
-        private var isInitialized = false
-
-        private fun hashPassword(password: String): String {
-            val bytes = password.toByteArray()
-            val md = MessageDigest.getInstance("SHA-256")
-            val digest = md.digest(bytes)
-            return digest.fold("") { str, it -> str + "%02x".format(it) }
-        }
-    }
+    private val prefs: SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     init {
-        if (!isInitialized) {
+        if (!prefs.contains(DEFAULT_USERNAME)) {
             val defaultUser = UserProfile(
-                username = "dakhwan",
+                username = DEFAULT_USERNAME,
                 displayName = "Dzakhwan",
-                email = "dakhwan@example.com",
+                email = DEFAULT_EMAIL,
                 phone = "08123456789",
                 avatarUrl = null
             )
-            memoryAccounts["dakhwan"] = Pair(hashPassword("dakhwan"), defaultUser)
-            memoryAccounts["dakhwan@example.com"] = Pair(hashPassword("dakhwan"), defaultUser)
-            isInitialized = true
+            saveAccount(DEFAULT_USERNAME, hashPassword(DEFAULT_USERNAME), defaultUser)
         }
     }
 
     override fun login(id: String, pw: String): Result<UserProfile> {
         return try {
-            val account = memoryAccounts[id]
+            val account = readAccount(id)
             if (account != null && account.first == hashPassword(pw)) {
                 Result.success(account.second)
             } else {
@@ -50,7 +44,7 @@ class LocalAuthRepository : AuthRepository {
 
     override fun register(name: String, email: String, phone: String, pw: String): Result<UserProfile> {
         return try {
-            if (memoryAccounts.containsKey(email)) {
+            if (prefs.contains(email)) {
                 return Result.failure(Exception("Email sudah terdaftar"))
             }
             val username = email.substringBefore("@")
@@ -62,8 +56,7 @@ class LocalAuthRepository : AuthRepository {
                 avatarUrl = null
             )
             val hashedPw = hashPassword(pw)
-            memoryAccounts[email] = Pair(hashedPw, newUser)
-            memoryAccounts[username] = Pair(hashedPw, newUser)
+            saveAccount(username, hashedPw, newUser)
             Result.success(newUser)
         } catch (e: Exception) {
             Result.failure(e)
@@ -71,6 +64,58 @@ class LocalAuthRepository : AuthRepository {
     }
 
     override fun logout() {
-        // Ditangani di UI dengan clear Prefs
+        // Ditangani di UI dengan clear Prefs ("user_pref"); "auth_local" tidak disentuh.
+    }
+
+    private fun saveAccount(username: String, hashedPw: String, user: UserProfile) {
+        val payload = encode(hashedPw, user)
+        prefs.edit()
+            .putString(user.username, payload)
+            .putString(user.email, payload)
+            .apply()
+    }
+
+    private fun readAccount(id: String): Pair<String, UserProfile>? {
+        val raw = prefs.getString(id, null) ?: return null
+        return decode(raw)
+    }
+
+    private fun encode(hashedPw: String, user: UserProfile): String {
+        return listOf(
+            hashedPw,
+            user.username,
+            user.displayName,
+            user.email,
+            user.phone,
+            user.avatarUrl ?: ""
+        ).joinToString(SEPARATOR)
+    }
+
+    private fun decode(raw: String): Pair<String, UserProfile>? {
+        val parts = raw.split(SEPARATOR)
+        if (parts.size < 6) return null
+        val hashedPw = parts[0]
+        val user = UserProfile(
+            username = parts[1],
+            displayName = parts[2],
+            email = parts[3],
+            phone = parts[4],
+            avatarUrl = parts[5].ifEmpty { null }
+        )
+        return Pair(hashedPw, user)
+    }
+
+    private fun hashPassword(password: String): String {
+        val bytes = password.toByteArray()
+        val md = MessageDigest.getInstance("SHA-256")
+        val digest = md.digest(bytes)
+        return digest.fold("") { str, byte -> str + "%02x".format(byte) }
+    }
+
+    companion object {
+        private const val PREFS_NAME = "auth_local"
+        private const val SEPARATOR = "\u0001"
+        private const val DEFAULT_USERNAME = "dakhwan"
+        private const val DEFAULT_EMAIL = "dakhwan@example.com"
     }
 }

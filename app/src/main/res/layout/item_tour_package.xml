@@ -24,19 +24,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/tvBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_badge_popular"
-            android:text="POPULER"
-            android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
-            android:textColor="@color/on_secondary_container"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
         <ImageView
             android:id="@+id/ivFavorite"
             android:layout_width="32dp"
@@ -114,7 +101,7 @@
             android:layout_marginTop="4dp"
             android:layout_marginEnd="16dp"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:text="Deskripsi singkat paket wisata"
             android:textAppearance="@style/TextAppearance.Pesona.BodyMd"
             android:textColor="@color/on_surface_variant"
@@ -158,6 +145,7 @@
             app:backgroundTint="@color/primary_50"
             app:cornerRadius="999dp"
             app:icon="@drawable/ic_chat"
+            app:iconPadding="8dp"
             app:iconTint="@color/primary_strong"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

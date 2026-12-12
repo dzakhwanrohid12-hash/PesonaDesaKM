@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.pesonadesakm.data.local.DummyData
 import com.example.pesonadesakm.databinding.ActivityHelpBinding
+import com.example.pesonadesakm.util.applyStatusBarPadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class HelpActivity : AppCompatActivity() {
@@ -19,8 +20,8 @@ class HelpActivity : AppCompatActivity() {
     private val faqs = listOf(
         "Bagaimana cara memesan paket wisata?" to "Saat ini pemesanan paket wisata dapat dilakukan dengan menghubungi admin Pokdarwis melalui WhatsApp pada tombol 'Hubungi Admin' yang tersedia di setiap halaman detail paket.",
         "Di mana lokasi Desa Wisata Koto Mesjid?" to "Desa Wisata Koto Mesjid terletak di Kecamatan XIII Koto Kampar, Kabupaten Kampar, Provinsi Riau.",
-        "Apakah ada biaya masuk desa?" to "Masuk ke kawasan desa tidak dipungut biaya. Namun, beberapa destinasi wisata khusus seperti Puncak Kompe mungkin memiliki tiket masuk tersendiri.",
-        "Apakah aman membawa anak-anak?" to "Sangat aman. Beberapa destinasi seperti Kampung 1000 Kolam justru sangat direkomendasikan untuk edukasi anak-anak."
+        "Apakah ada biaya masuk desa?" to "Untuk informasi biaya masuk tiap destinasi, silakan hubungi admin Pokdarwis melalui tombol 'Hubungi Admin'.",
+        "Apakah aman membawa anak-anak?" to "Beberapa destinasi seperti Wisata Edukasi Patin Graha Pratama Fish cocok untuk edukasi anak-anak mengenai budidaya ikan patin."
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,6 +30,7 @@ class HelpActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
+        binding.toolbar.applyStatusBarPadding()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 

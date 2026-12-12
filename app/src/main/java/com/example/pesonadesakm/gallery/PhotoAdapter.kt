@@ -41,7 +41,8 @@ class PhotoAdapter(
             Glide.with(binding.root.context)
                 .load(item.imageUrl)
                 .transform(CenterCrop())
-                .placeholder(R.color.surface_container)
+                .placeholder(R.drawable.ic_photo_placeholder)
+                .error(R.drawable.ic_photo_placeholder)
                 .into(binding.ivPhoto)
                 
             binding.root.setOnClickListener { onItemClick(item) }

@@ -26,13 +26,13 @@ data class Place(
 )
 
 data class TourPackage(
-    val id: String, 
-    val title: String, 
+    val id: String,
+    val title: String,
     val subtitle: String,
-    val priceFrom: Long, 
-    val rating: Double, 
-    val reviewCount: Int, 
-    val imageUrl: String, 
+    val priceFrom: Long?,
+    val rating: Double,
+    val reviewCount: Int,
+    val imageUrl: String,
     val placeId: String
 )
 
@@ -46,16 +46,6 @@ data class Photo(
     val views: Int, 
     val imageUrl: String, 
     val placeId: String?
-)
-
-data class Review(
-    val id: String, 
-    val placeId: String, 
-    val author: String, 
-    val avatarUrl: String,
-    val rating: Int, 
-    val comment: String, 
-    val date: String
 )
 
 data class UserProfile(

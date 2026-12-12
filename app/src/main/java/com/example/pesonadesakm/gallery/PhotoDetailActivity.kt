@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
+import com.example.pesonadesakm.R
 import com.example.pesonadesakm.data.remote.RemotePhotoRepository
 import com.example.pesonadesakm.databinding.ActivityPhotoDetailBinding
 import com.google.android.material.snackbar.Snackbar
@@ -23,6 +24,8 @@ class PhotoDetailActivity : AppCompatActivity() {
 
         Glide.with(this)
             .load(photo.imageUrl)
+            .placeholder(R.drawable.ic_photo_placeholder)
+            .error(R.drawable.ic_photo_placeholder)
             .into(binding.ivPhoto)
 
         binding.tvTitle.text = photo.title

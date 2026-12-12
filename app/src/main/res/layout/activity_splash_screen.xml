@@ -81,7 +81,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/splash_location"
-        android:textColor="@color/on_primary_container"
+        android:textColor="@color/primary"
         android:textAppearance="@style/TextAppearance.Pesona.LabelMd"
         app:chipBackgroundColor="@android:color/transparent"
         app:chipIcon="@drawable/ic_phishing"

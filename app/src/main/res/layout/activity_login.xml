@@ -61,11 +61,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/splash_location"
-            android:textColor="@color/white"
+            android:textColor="@color/primary"
             android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
             app:chipBackgroundColor="#33FFFFFF"
             app:chipIcon="@drawable/ic_location_on"
-            app:chipIconTint="@color/white"
+            app:chipIconTint="@color/primary"
             app:chipStrokeWidth="0dp"
             app:layout_constraintStart_toStartOf="@+id/ivLogoAuth"
             app:layout_constraintTop_toBottomOf="@+id/ivLogoAuth" />

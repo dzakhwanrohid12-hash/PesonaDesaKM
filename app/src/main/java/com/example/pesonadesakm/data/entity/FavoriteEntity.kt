@@ -1,4 +1,4 @@
-package com.example.pesonadesakm.data.local.room
+package com.example.pesonadesakm.data.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -10,5 +10,12 @@ data class FavoriteEntity(
     val categoryName: String,
     val address: String,
     val rating: Double,
-    val imageUrl: String
-)
+    val imageUrl: String,
+    val type: String = TYPE_PLACE,
+    val refPlaceId: String? = null
+) {
+    companion object {
+        const val TYPE_PLACE = "PLACE"
+        const val TYPE_PAKET = "PAKET"
+    }
+}

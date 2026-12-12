@@ -17,10 +17,12 @@
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="wrap_content"
+            android:minHeight="?attr/actionBarSize"
+            app:menu="@menu/detail_menu"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:titleTextColor="@color/white"
-            app:menu="@menu/detail_menu" />
+            app:navigationIconTint="@color/black"
+            app:titleTextColor="@color/black" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -57,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginBottom="32dp"
-                android:textColor="@color/white"
+                android:textColor="@color/black"
                 android:textAppearance="@style/TextAppearance.Pesona.LabelSm"
                 app:chipBackgroundColor="#33FFFFFF"
                 app:chipStrokeWidth="0dp"
@@ -183,6 +185,7 @@
 
     <!-- Bottom Action Bar -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bottomActionBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
@@ -225,8 +228,21 @@
                 app:backgroundTint="@color/primary"
                 app:cornerRadius="26dp"
                 app:icon="@drawable/ic_chat"
+                app:iconPadding="8dp"
                 app:iconTint="@color/on_primary" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddUlasan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="96dp"
+        android:backgroundTint="@color/primary"
+        android:contentDescription="Tambah ulasan"
+        android:src="@drawable/ic_add"
+        app:layout_anchor="@id/bottomActionBar"
+        app:layout_anchorGravity="top|end" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

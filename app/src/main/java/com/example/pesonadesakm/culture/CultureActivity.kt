@@ -7,6 +7,7 @@ import android.widget.SimpleAdapter
 import androidx.appcompat.app.AppCompatActivity
 import com.example.pesonadesakm.data.local.DummyData
 import com.example.pesonadesakm.databinding.ActivityCultureBinding
+import com.example.pesonadesakm.util.applyStatusBarPadding
 
 class CultureActivity : AppCompatActivity() {
 
@@ -18,6 +19,7 @@ class CultureActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
+        binding.toolbar.applyStatusBarPadding()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 

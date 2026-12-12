@@ -15,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.pesonadesakm.R
-import com.example.pesonadesakm.data.local.LocalPlaceRepository
 import com.example.pesonadesakm.data.model.Place
 import com.example.pesonadesakm.data.model.PlaceCategory
 import com.example.pesonadesakm.databinding.FragmentMapsBinding
@@ -142,7 +141,9 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
         var boundsTotalLng = 0.0
         var count = 0
 
-        places.forEach { place ->
+        places.forEach places@{ place ->
+            // Lewati koordinat yang belum diverifikasi pemilik (sentinel 0.0, 0.0).
+            if (place.latitude == 0.0 && place.longitude == 0.0) return@places
             val pos = LatLng(place.latitude, place.longitude)
             boundsTotalLat += place.latitude
             boundsTotalLng += place.longitude
@@ -260,7 +261,11 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
         }
 
         binding.tvCardSubtitle.text = "${place.category.name.replace("_", " ")} • $distanceStr"
-        binding.tvCardRating.text = "${place.rating} (${place.reviewCount})"
+        binding.tvCardRating.text = if (place.reviewCount > 0) {
+            "${place.rating} (${place.reviewCount})"
+        } else {
+            "Belum ada ulasan"
+        }
         binding.tvCardOpen.text = if (place.openInfo.contains("tutup", ignoreCase = true)) "Tutup" else "Buka hari ini"
 
         binding.tvCardBadge.visibility = if (place.isPopular) View.VISIBLE else View.GONE

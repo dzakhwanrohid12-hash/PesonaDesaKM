@@ -13,13 +13,14 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.example.pesonadesakm.R
-import com.example.pesonadesakm.data.local.LocalPlaceRepository
-import com.example.pesonadesakm.data.local.room.AppDatabase
-import com.example.pesonadesakm.data.local.room.FavoriteDao
-import com.example.pesonadesakm.data.local.room.FavoriteEntity
+import com.example.pesonadesakm.data.AppDatabase
+import com.example.pesonadesakm.data.dao.FavoriteDao
+import com.example.pesonadesakm.data.entity.FavoriteEntity
 import com.example.pesonadesakm.data.model.Place
+import com.example.pesonadesakm.data.remote.RemotePlaceRepository
 import com.example.pesonadesakm.databinding.ActivityPlaceDetailBinding
 import com.example.pesonadesakm.util.Prefs
+import com.example.pesonadesakm.util.applyStatusBarPadding
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.Dispatchers
@@ -28,12 +29,17 @@ import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
-class PlaceDetailActivity : AppCompatActivity() {
+class PlaceDetailActivity : AppCompatActivity(), ReviewTabFragment.DetailTabsHost {
 
     private lateinit var binding: ActivityPlaceDetailBinding
-    private val repo = LocalPlaceRepository()
+    // Satu sumber data: sama dengan Home/Maps/Kategori (cache dibagi lewat SharedPlaceData).
+    private val repo = RemotePlaceRepository()
     private var currentPlace: Place? = null
-    
+    // Diisi kalau layar ini dibuka dari kartu Paket Wisata (lihat HomeFragment.openDetail()) --
+    // supaya judul toolbar menampilkan nama paket, bukan nama tempat tujuannya, sementara
+    // isi info/fasilitas/ulasan tetap milik tempat tujuan (karena belum ada tabel Paket di Supabase).
+    private var packageTitle: String? = null
+
     private lateinit var db: AppDatabase
     private lateinit var favoriteDao: FavoriteDao
     private var isFavorite = false
@@ -47,6 +53,7 @@ class PlaceDetailActivity : AppCompatActivity() {
         favoriteDao = db.favoriteDao()
 
         val placeId = intent.getStringExtra(EXTRA_PLACE_ID)
+        packageTitle = intent.getStringExtra(EXTRA_PACKAGE_TITLE)
 
         if (placeId == null) {
             Toast.makeText(this, "ID Tempat tidak valid", Toast.LENGTH_SHORT).show()
@@ -54,17 +61,34 @@ class PlaceDetailActivity : AppCompatActivity() {
             return
         }
 
-        currentPlace = repo.getById(placeId)
-        if (currentPlace == null) {
-            Toast.makeText(this, "Tempat tidak ditemukan", Toast.LENGTH_SHORT).show()
-            finish()
-            return
+        // Cache yang sudah ada (misal diisi Home) dipakai dulu agar layar tidak kosong;
+        // jika belum ada/tidak ketemu, ambil ulang dari Supabase.
+        val cached = repo.getById(placeId)
+        if (cached != null) {
+            currentPlace = cached
+            setupToolbar()
+            populateData()
+            setupTabs(placeId)
+            setupActions()
+        } else {
+            lifecycleScope.launch {
+                try {
+                    repo.getPlacesFromApi()
+                } catch (e: Exception) {
+                    Toast.makeText(this@PlaceDetailActivity, "Gagal memuat data dari server.", Toast.LENGTH_SHORT).show()
+                }
+                currentPlace = repo.getById(placeId)
+                if (currentPlace == null) {
+                    Toast.makeText(this@PlaceDetailActivity, "Tempat tidak ditemukan", Toast.LENGTH_SHORT).show()
+                    finish()
+                    return@launch
+                }
+                setupToolbar()
+                populateData()
+                setupTabs(placeId)
+                setupActions()
+            }
         }
-
-        setupToolbar()
-        populateData()
-        setupTabs(placeId)
-        setupActions()
     }
 
     override fun onResume() {
@@ -82,8 +106,10 @@ class PlaceDetailActivity : AppCompatActivity() {
 
     private fun setupToolbar() {
         setSupportActionBar(binding.toolbar)
+        binding.toolbar.applyStatusBarPadding()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = "" // Judul kosong, transparan di awal
+        // Biasanya kosong (transparan); kalau dibuka dari kartu Paket Wisata, tampilkan nama paketnya.
+        supportActionBar?.title = packageTitle ?: ""
         
         binding.toolbar.setNavigationOnClickListener {
             finish()
@@ -92,6 +118,7 @@ class PlaceDetailActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.detail_menu, menu)
+        menu.findItem(R.id.action_share)?.icon?.setTint(ContextCompat.getColor(this, R.color.black))
         return true
     }
 
@@ -102,7 +129,7 @@ class PlaceDetailActivity : AppCompatActivity() {
             favItem.icon?.setTint(ContextCompat.getColor(this, R.color.primary))
         } else {
             favItem.setIcon(R.drawable.ic_favorite_border)
-            favItem.icon?.setTint(ContextCompat.getColor(this, R.color.white))
+            favItem.icon?.setTint(ContextCompat.getColor(this, R.color.black))
         }
         return super.onPrepareOptionsMenu(menu)
     }
@@ -169,19 +196,25 @@ class PlaceDetailActivity : AppCompatActivity() {
         Glide.with(this)
             .load(place.imageUrl)
             .transform(CenterCrop())
+            .placeholder(R.drawable.ic_photo_placeholder)
+            .error(R.drawable.ic_photo_placeholder)
             .into(binding.ivCover)
 
         binding.chipCategory.text = place.category.name.replace("_", " ")
         binding.tvTitle.text = place.name
         binding.tvLocation.text = place.address
-        binding.tvRating.text = "${place.rating} (${place.reviewCount})"
+        binding.tvRating.text = if (place.reviewCount > 0) {
+            "${place.rating} (${place.reviewCount})"
+        } else {
+            "Belum ada ulasan"
+        }
 
         if (place.priceFrom != null) {
             val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
             val priceStr = formatter.format(place.priceFrom).replace("Rp", "Rp ").substringBefore(",")
             binding.tvPrice.text = "$priceStr${place.priceUnit ?: ""}"
         } else {
-            binding.tvPrice.text = "Gratis"
+            binding.tvPrice.text = "Hubungi pengelola"
         }
     }
 
@@ -198,13 +231,54 @@ class PlaceDetailActivity : AppCompatActivity() {
             }
         }.attach()
 
-        // Tambah badge untuk tab ulasan
-        val reviews = repo.getReviews(placeId)
-        if (reviews.isNotEmpty()) {
-            val badge = binding.tabLayout.getTabAt(2)?.orCreateBadge
-            badge?.number = reviews.size
-            badge?.backgroundColor = ContextCompat.getColor(this, R.color.error)
-            badge?.badgeTextColor = ContextCompat.getColor(this, R.color.white)
+        // Badge jumlah ulasan diisi oleh ReviewTabFragment lewat onUlasanCountChanged()
+        // setelah GET ke Supabase selesai (jumlah ulasan hanya dari data asli).
+
+        // FAB tambah ulasan hanya relevan di tab Ulasan (index 2).
+        binding.viewPager.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                binding.fabAddUlasan.visibility = if (position == 2) android.view.View.VISIBLE else android.view.View.GONE
+            }
+        })
+        binding.fabAddUlasan.setOnClickListener {
+            val intent = Intent(this, UlasanFormActivity::class.java).apply {
+                putExtra(UlasanFormActivity.EXTRA_PLACE_ID, placeId)
+            }
+            startActivity(intent)
+        }
+
+        // Ambil jumlah ulasan langsung di sini, tidak menunggu tab Ulasan dibuka
+        // (ViewPager2 baru membuat fragment tab ke-2 saat tab itu digeser ke).
+        fetchUlasanCount(placeId)
+    }
+
+    private fun fetchUlasanCount(placeId: String) {
+        lifecycleScope.launch {
+            try {
+                val ulasan = com.example.pesonadesakm.data.api.RetrofitClient.ulasanService.getUlasan(
+                    com.example.pesonadesakm.data.api.RetrofitClient.API_KEY, "eq.$placeId"
+                )
+                onUlasanCountChanged(ulasan.size)
+            } catch (e: Exception) {
+                // Biarkan ReviewTabFragment yang mencoba lagi saat tab dibuka.
+            }
+        }
+    }
+
+    override fun onUlasanCountChanged(count: Int) {
+        // Kartu ringkasan (tvRating) ikut disesuaikan di sini karena jumlah ulasan
+        // asli hanya diketahui setelah ReviewTabFragment selesai GET ke Supabase
+        // (place.reviewCount selalu 0, belum ada kolom agregat di tabel pesona.places).
+        binding.tvRating.text = if (count > 0) "$count ulasan" else "Belum ada ulasan"
+
+        val tab = binding.tabLayout.getTabAt(2) ?: return
+        if (count > 0) {
+            val badge = tab.orCreateBadge
+            badge.number = count
+            badge.backgroundColor = ContextCompat.getColor(this, R.color.error)
+            badge.badgeTextColor = ContextCompat.getColor(this, R.color.white)
+        } else {
+            tab.removeBadge()
         }
     }
 
@@ -223,6 +297,10 @@ class PlaceDetailActivity : AppCompatActivity() {
 
         binding.btnRoute.setOnClickListener {
             val place = currentPlace ?: return@setOnClickListener
+            if (place.latitude == 0.0 && place.longitude == 0.0) {
+                Toast.makeText(this, "Koordinat tempat ini belum diverifikasi", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             // Implicit Intent Geo / Maps
             val geoUri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${Uri.encode(place.name)}")
             val mapIntent = Intent(Intent.ACTION_VIEW, geoUri)
@@ -240,5 +318,6 @@ class PlaceDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PLACE_ID = "extra_place_id"
+        const val EXTRA_PACKAGE_TITLE = "extra_package_title"
     }
 }

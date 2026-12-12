@@ -8,6 +8,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import com.example.pesonadesakm.databinding.ActivityWebViewBinding
+import com.example.pesonadesakm.util.applyStatusBarPadding
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -23,6 +24,7 @@ class WebViewActivity : AppCompatActivity() {
         val url = intent.getStringExtra(EXTRA_URL) ?: "https://google.com"
 
         setSupportActionBar(binding.toolbar)
+        binding.toolbar.applyStatusBarPadding()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = title
         binding.toolbar.setNavigationOnClickListener { finish() }
