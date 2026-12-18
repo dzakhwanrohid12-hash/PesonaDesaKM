@@ -1,6 +1,7 @@
 package com.example.pesonadesakm.gallery
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -8,6 +9,11 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.LinearLayout
+import android.widget.Spinner
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
@@ -16,7 +22,10 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.example.pesonadesakm.R
 import com.example.pesonadesakm.databinding.FragmentGalleryBinding
 import com.example.pesonadesakm.util.applyStatusBarPadding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 import com.example.pesonadesakm.data.remote.RemotePhotoRepository
 import androidx.lifecycle.lifecycleScope
@@ -29,6 +38,10 @@ class GalleryFragment : Fragment() {
     
     private val repo = RemotePhotoRepository()
     private lateinit var photoAdapter: PhotoAdapter
+
+    private val pickUploadPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) showUploadFormDialog(uri)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -78,11 +91,11 @@ class GalleryFragment : Fragment() {
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_search -> {
-                        Snackbar.make(binding.root, "Fitur cari segera hadir", Snackbar.LENGTH_SHORT).show()
+                        showSearchDialog()
                         true
                     }
                     R.id.action_share -> {
-                        Snackbar.make(binding.root, "Fitur bagikan galeri segera hadir", Snackbar.LENGTH_SHORT).show()
+                        shareGallery()
                         true
                     }
                     else -> false
@@ -93,6 +106,7 @@ class GalleryFragment : Fragment() {
 
     private fun setupGallery() {
         val photos = repo.getAll()
+        binding.chipTotal.text = "${photos.size} Foto Visual"
         photoAdapter = PhotoAdapter(
             photos = photos,
             onItemClick = { photo ->
@@ -128,9 +142,103 @@ class GalleryFragment : Fragment() {
         }
     }
     
+    private fun showSearchDialog() {
+        val input = TextInputEditText(requireContext())
+        val layout = TextInputLayout(requireContext()).apply {
+            hint = "Judul atau tag foto"
+            setPadding(48, 16, 48, 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Cari Foto")
+            .setView(layout)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Cari") { _, _ ->
+                val q = input.text?.toString()?.trim().orEmpty()
+                val result = if (q.isBlank()) {
+                    repo.getAll()
+                } else {
+                    repo.getAll().filter {
+                        it.title.contains(q, ignoreCase = true) || it.subtitle.contains(q, ignoreCase = true) || it.tag.contains(q, ignoreCase = true)
+                    }
+                }
+                photoAdapter.updateData(result)
+                updateEmptyState(result.isEmpty())
+            }
+            .show()
+    }
+
+    private fun shareGallery() {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "Lihat galeri foto Desa Wisata Koto Mesjid di aplikasi Pesona Koto Mesjid!")
+        }
+        startActivity(Intent.createChooser(shareIntent, "Bagikan Galeri"))
+    }
+
     private fun setupCta() {
         binding.btnUpload.setOnClickListener {
-            Snackbar.make(binding.root, "Unggah foto tersedia setelah integrasi Supabase (Fase 2)", Snackbar.LENGTH_LONG).show()
+            pickUploadPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
+
+    private fun showUploadFormDialog(uri: Uri) {
+        val ctx = requireContext()
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 0)
+        }
+        val titleInput = TextInputEditText(ctx)
+        val titleLayout = TextInputLayout(ctx).apply {
+            hint = "Judul foto"
+            addView(titleInput)
+        }
+        val categories = listOf("Destinasi", "Kuliner Patin", "Homestay", "Budaya Desa")
+        val spinner = Spinner(ctx).apply {
+            adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, categories)
+        }
+        container.addView(titleLayout)
+        container.addView(spinner)
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle("Unggah Foto")
+            .setView(container)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Unggah") { _, _ ->
+                val title = titleInput.text?.toString()?.trim().orEmpty()
+                if (title.isBlank()) {
+                    Snackbar.make(binding.root, "Judul foto tidak boleh kosong", Snackbar.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                val category = categories[spinner.selectedItemPosition]
+                uploadPhoto(uri, title, category)
+            }
+            .show()
+    }
+
+    private fun uploadPhoto(uri: Uri, title: String, category: String) {
+        binding.progressBar.visibility = View.VISIBLE
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val bytes = requireContext().contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                if (bytes == null) {
+                    Snackbar.make(binding.root, "Gagal membaca foto", Snackbar.LENGTH_SHORT).show()
+                    return@launch
+                }
+                val result = repo.uploadPhoto(bytes, title, category, tag = category)
+                result.onSuccess {
+                    Snackbar.make(binding.root, "Foto berhasil diunggah", Snackbar.LENGTH_SHORT).show()
+                    repo.getPhotosFromApi()
+                    setupGallery()
+                    setupFilters()
+                }.onFailure { e ->
+                    Snackbar.make(binding.root, e.message ?: "Gagal mengunggah foto", Snackbar.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                Snackbar.make(binding.root, "Gagal mengunggah foto", Snackbar.LENGTH_LONG).show()
+            } finally {
+                binding.progressBar.visibility = View.GONE
+            }
         }
     }
     

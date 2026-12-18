@@ -18,9 +18,8 @@ import com.example.pesonadesakm.data.model.TourPackage
  * tidak menampilkan marker untuk koordinat ini.
  */
 object DummyData {
-    // Nomor placeholder; modul.md: baru diganti ke 081378236721 setelah pemilik
-    // mengonfirmasi nomor itu aktif (belum dikonfirmasi).
-    val adminWhatsApp = "6281234567890"
+    // Nomor WhatsApp Pokdarwis/pengelola, dikonfirmasi aktif oleh pemilik project.
+    val adminWhatsApp = "6282288749392"
 
     val places = listOf(
         Place(

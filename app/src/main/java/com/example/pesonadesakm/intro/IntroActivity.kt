@@ -30,8 +30,7 @@ class IntroActivity : AppCompatActivity() {
 
         val adapter = IntroPagerAdapter(this, fragments)
         binding.introViewPager.adapter = adapter
-
-        // Animasi geser ringan: fade + scale, tanpa library tambahan.
+        
         binding.introViewPager.setPageTransformer { page, position ->
             val absPos = kotlin.math.abs(position)
             page.alpha = 1f - (absPos * 0.3f)

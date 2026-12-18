@@ -20,6 +20,7 @@ import com.example.pesonadesakm.data.model.PlaceCategory
 import com.example.pesonadesakm.databinding.FragmentMapsBinding
 import com.example.pesonadesakm.detail.PlaceDetailActivity
 import com.example.pesonadesakm.util.MapIcons
+import com.example.pesonadesakm.util.applyStatusBarMargin
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -74,8 +75,10 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
 
+        binding.searchContainer.applyStatusBarMargin()
         setupControls()
         setupFilters()
+        setupSearch()
     }
 
     override fun onMapReady(map: GoogleMap) {
@@ -142,7 +145,6 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
         var count = 0
 
         places.forEach places@{ place ->
-            // Lewati koordinat yang belum diverifikasi pemilik (sentinel 0.0, 0.0).
             if (place.latitude == 0.0 && place.longitude == 0.0) return@places
             val pos = LatLng(place.latitude, place.longitude)
             boundsTotalLat += place.latitude
@@ -152,7 +154,8 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
             val markerOptions = MarkerOptions()
                 .position(pos)
                 .title(place.name)
-                .icon(MapIcons.getMarkerIcon(requireContext(), place.category, isSelected = false))
+                .icon(MapIcons.getMarkerIcon
+                    (requireContext(), place.category, isSelected = false))
                 
             val marker = map.addMarker(markerOptions)
             if (marker != null) {
@@ -186,7 +189,8 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
         }
         binding.fabLayers.setOnClickListener {
             val map = googleMap ?: return@setOnClickListener
-            map.mapType = if (map.mapType == GoogleMap.MAP_TYPE_NORMAL) GoogleMap.MAP_TYPE_HYBRID else GoogleMap.MAP_TYPE_NORMAL
+            map.mapType = if (map.mapType == GoogleMap.MAP_TYPE_NORMAL)
+                GoogleMap.MAP_TYPE_HYBRID else GoogleMap.MAP_TYPE_NORMAL
         }
         binding.fabMyLocation.setOnClickListener {
             checkLocationPermission()
@@ -195,11 +199,13 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
 
     private fun checkLocationPermission() {
         when {
-            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED -> {
+            ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED -> {
                 enableMyLocation()
             }
             shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
-                Snackbar.make(binding.root, "Izin lokasi diperlukan untuk fitur ini", Snackbar.LENGTH_INDEFINITE)
+                Snackbar.make(binding.root, "Izin lokasi diperlukan untuk fitur ini",
+                    Snackbar.LENGTH_INDEFINITE)
                     .setAction("IZINKAN") {
                         requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                     }.show()
@@ -217,11 +223,47 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
         fusedLocationClient?.lastLocation?.addOnSuccessListener { location: Location? ->
             if (location != null) {
                 lastLocation = location
-                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), 15f))
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom
+                    (LatLng(location.latitude, location.longitude), 15f))
             } else {
-                Toast.makeText(requireContext(), "Gagal mendapatkan lokasi saat ini", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Gagal mendapatkan lokasi saat ini",
+                    Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun setupSearch() {
+        binding.etMapSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                searchPlace(binding.etMapSearch.text?.toString().orEmpty())
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun searchPlace(query: String) {
+        if (query.isBlank()) return
+        val match = repo.search(query).firstOrNull { it.latitude != 0.0 || it.longitude != 0.0 }
+        if (match == null) {
+            Snackbar.make(binding.root, "Tempat \"$query\" tidak ditemukan", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        val marker = markers.entries.firstOrNull { it.value.id == match.id }?.key
+        if (marker == null) {
+            Snackbar.make(binding.root, "Tempat ditemukan, tapi belum ada marker-nya di peta ini", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        resetSelectedMarker()
+        selectedMarker = marker
+        marker.setIcon(MapIcons.getMarkerIcon(requireContext(), match.category, isSelected = true))
+        showCard(match)
+        googleMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(marker.position, 15f))
+
+        val imm = requireContext().getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        imm?.hideSoftInputFromWindow(binding.etMapSearch.windowToken, 0)
+        binding.etMapSearch.clearFocus()
     }
 
     private fun setupFilters() {
@@ -242,8 +284,7 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
     private fun showCard(place: Place) {
         binding.cardMapInfo.visibility = View.VISIBLE
         binding.tvCardTitle.text = place.name
-        
-        // Kalkulasi jarak
+
         val myLoc = lastLocation
         val distanceStr = if (myLoc != null) {
             val placeLoc = Location("").apply {

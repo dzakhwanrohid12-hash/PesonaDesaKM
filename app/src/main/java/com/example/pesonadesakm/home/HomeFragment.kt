@@ -31,6 +31,7 @@ import com.example.pesonadesakm.culture.CultureActivity
 import com.example.pesonadesakm.detail.PlaceDetailActivity
 import com.example.pesonadesakm.intro.IntroActivity
 import com.example.pesonadesakm.util.Prefs
+import com.example.pesonadesakm.util.applyStatusBarPadding
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -74,19 +75,14 @@ class HomeFragment : Fragment() {
             try {
                 binding.progressBar.visibility = View.VISIBLE
                 repo.getPlacesFromApi()
-                
-                // Panggil setup UI setelah data berhasil diambil
                 setupPackages()
                 setupPopular()
                 setupCategories()
                 setupCulture()
-                // Adapter baru dibuat di atas dengan favoriteIds kosong secara default;
-                // isi ulang sekarang agar status favorit langsung benar meski onResume()
-                // sempat berjalan lebih dulu saat adapter belum ada (lihat refreshFavorites()).
                 refreshFavorites()
             } catch (e: Exception) {
-                Snackbar.make(binding.root, "Gagal memuat data dari server.", Snackbar.LENGTH_LONG).show()
-                // Panggil setup UI menggunakan data cadangan (DummyData) agar layar tidak kosong
+                Snackbar.make(binding.root, "Gagal memuat data dari server.",
+                    Snackbar.LENGTH_LONG).show()
                 setupPackages()
                 setupPopular()
                 setupCategories()
@@ -169,7 +165,9 @@ class HomeFragment : Fragment() {
     private fun setupToolbar() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
-        
+        activity.supportActionBar?.title = "" // Toolbar transparan tanpa judul, cuma ikon menu
+        binding.toolbar.applyStatusBarPadding()
+
         activity.addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 menuInflater.inflate(R.menu.home_menu, menu)
@@ -199,9 +197,19 @@ class HomeFragment : Fragment() {
         val name = prefs.displayName ?: prefs.username ?: "Wisatawan"
         binding.tvGreeting.text = "Halo, $name!"
         
-        // Setup klik pencarian (akan mengarah ke pencarian/kategori nantinya di M5)
-        binding.searchContainer.setOnClickListener {
-            Snackbar.make(binding.root, "Fitur pencarian segera hadir", Snackbar.LENGTH_SHORT).show()
+        binding.etHomeSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                val query = binding.etHomeSearch.text?.toString().orEmpty()
+                if (query.isNotBlank()) {
+                    val intent = Intent(requireContext(), CategoryActivity::class.java).apply {
+                        putExtra(CategoryActivity.EXTRA_QUERY, query)
+                    }
+                    startActivity(intent)
+                }
+                true
+            } else {
+                false
+            }
         }
     }
     

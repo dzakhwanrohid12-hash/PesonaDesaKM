@@ -51,14 +51,20 @@
             android:src="@drawable/ic_search"
             app:tint="@color/neutral_500" />
 
-        <TextView
+        <EditText
+            android:id="@+id/etMapSearch"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Cari lokasi..."
+            android:background="@android:color/transparent"
+            android:hint="Cari lokasi..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Pesona.BodyLg"
-            android:textColor="@color/neutral_500" />
+            android:textColor="@color/on_surface"
+            android:textColorHint="@color/neutral_500" />
 
         <ImageView
             android:layout_width="24dp"

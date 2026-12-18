@@ -46,7 +46,7 @@ class RemotePlaceRepository : PlaceRepository {
                     badges = emptyList(),
                     facilities = emptyList(),
                     openInfo = "Buka hari ini",
-                    adminWhatsApp = "62800000000",
+                    adminWhatsApp = DummyData.adminWhatsApp,
                     isPopular = false
                 )
             }

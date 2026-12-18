@@ -42,7 +42,8 @@ class LocalAuthRepository(context: Context) : AuthRepository {
         }
     }
 
-    override fun register(name: String, email: String, phone: String, pw: String): Result<UserProfile> {
+    override fun register(name: String, email: String, phone: String, pw: String):
+            Result<UserProfile> {
         return try {
             if (prefs.contains(email)) {
                 return Result.failure(Exception("Email sudah terdaftar"))
@@ -64,7 +65,20 @@ class LocalAuthRepository(context: Context) : AuthRepository {
     }
 
     override fun logout() {
-        // Ditangani di UI dengan clear Prefs ("user_pref"); "auth_local" tidak disentuh.
+        // Ditangani di UI dengan clear Prefs ("user_pref")
+    }
+
+    fun changePassword(id: String, oldPw: String, newPw: String): Result<Unit> {
+        return try {
+            val account = readAccount(id) ?: return Result.failure(Exception("Akun tidak ditemukan"))
+            if (account.first != hashPassword(oldPw)) {
+                return Result.failure(Exception("Password lama salah"))
+            }
+            saveAccount(account.second.username, hashPassword(newPw), account.second)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     private fun saveAccount(username: String, hashedPw: String, user: UserProfile) {

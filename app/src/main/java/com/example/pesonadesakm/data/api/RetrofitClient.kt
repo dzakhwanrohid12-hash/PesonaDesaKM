@@ -10,6 +10,11 @@ object RetrofitClient {
     val BASE_URL: String = BuildConfig.SUPABASE_URL
     val API_KEY: String = BuildConfig.SUPABASE_KEY
 
+    // SUPABASE_URL berakhiran ".../rest/v1/" (dipakai PostgREST); Storage API ada di path
+    // saudara ".../storage/v1/...", bukan di bawah "/rest/v1/" -- jadi base URL-nya dihitung
+    // ulang dari root project, dipakai lewat @Url penuh di StorageApiService.
+    val STORAGE_BASE_URL: String = BASE_URL.removeSuffix("rest/v1/")
+
     private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
@@ -27,5 +32,9 @@ object RetrofitClient {
 
     val ulasanService: UlasanApiService by lazy {
         retrofit.create(UlasanApiService::class.java)
+    }
+
+    val storageService: StorageApiService by lazy {
+        retrofit.create(StorageApiService::class.java)
     }
 }
