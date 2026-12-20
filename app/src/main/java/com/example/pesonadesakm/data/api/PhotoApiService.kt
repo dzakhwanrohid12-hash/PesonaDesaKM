@@ -1,5 +1,6 @@
 package com.example.pesonadesakm.data.api
 
+import com.example.pesonadesakm.data.model.PhotoInsertRequest
 import com.example.pesonadesakm.data.model.PhotoResponse
 import retrofit2.Response
 import retrofit2.http.Body
@@ -22,6 +23,6 @@ interface PhotoApiService {
     @POST("photos")
     suspend fun addPhoto(
         @Header("apikey") apiKey: String,
-        @Body body: Map<String, Any?>
+        @Body body: PhotoInsertRequest
     ): Response<Unit>
 }

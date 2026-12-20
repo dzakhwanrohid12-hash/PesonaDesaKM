@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.pesonadesakm.data.api.RetrofitClient
 import com.example.pesonadesakm.data.local.DummyData
 import com.example.pesonadesakm.data.model.Photo
+import com.example.pesonadesakm.data.model.PhotoInsertRequest
 import com.example.pesonadesakm.data.repo.PhotoRepository
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -59,15 +60,15 @@ class RemotePhotoRepository : PhotoRepository {
             }
 
             val publicUrl = "${RetrofitClient.STORAGE_BASE_URL}storage/v1/object/public/photos/$fileName"
-            val body = mapOf(
-                "title" to title,
-                "subtitle" to "Diunggah oleh wisatawan",
-                "category" to category,
-                "tag" to tag,
-                "likes" to 0,
-                "views" to 0,
-                "photo_url" to publicUrl,
-                "place_id" to null
+            val body = PhotoInsertRequest(
+                title = title,
+                subtitle = "Diunggah oleh wisatawan",
+                category = category,
+                tag = tag,
+                likes = 0,
+                views = 0,
+                imageUrl = publicUrl,
+                placeId = null
             )
             val insertResponse = RetrofitClient.photoService.addPhoto(RetrofitClient.API_KEY, body)
             if (!insertResponse.isSuccessful) {
